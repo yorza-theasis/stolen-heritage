@@ -251,6 +251,28 @@
     return now - t0 > 30 ? (scrollY - y0) / (now - t0) : 0;   // px per ms
   }
 
+  // Phones: each stage plays by itself once it comes into view (not scrubbed by scroll)
+  const DUR = { wipe: 1600, how: 3600, network: 2800 };
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const played = new Map();   // stage -> current p while/after playing
+  function setP(s, p) {
+    played.set(s, p);
+    s.style.setProperty('--p', p.toFixed(4));
+    const fn = handlers[s.id]; if (fn) fn(p);
+  }
+  function play(s) {
+    if (played.has(s)) return;
+    const dur = DUR[s.id];
+    if (!dur || reduce) { setP(s, dur ? 1 : 0); return; }
+    const t0 = performance.now();
+    const step = () => {
+      const t = Math.min(1, Math.max(0, (performance.now() - t0) / dur));
+      setP(s, ease(t));
+      if (t < 1) requestAnimationFrame(step);
+    };
+    setP(s, 0); requestAnimationFrame(step);
+  }
+
   function update() {
     ticking = false;
     if (FLAT) {
@@ -263,8 +285,9 @@
       const r = s.getBoundingClientRect();
       let p;
       if (NOPIN) {
-        // stage animates as it scrolls into view, finished once it fills the screen
-        p = s.id === 'hero' ? 0 : Math.min(1, Math.max(0, (vh - r.top) / Math.max(r.height, vh)));
+        if (s.id !== 'hero' && r.top < vh * .6 && r.bottom > vh * .4) play(s);
+        if (!played.has(s)) { s.style.setProperty('--p', 0); const fn = handlers[s.id]; if (fn && s.id !== 'network') fn(0); }
+        continue;
       } else {
         const span = r.height - vh;
         p = span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 0;
