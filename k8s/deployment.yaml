@@ -24,7 +24,7 @@ spec:
       containers:
         - name: stolen-heritage
           # CI updates this tag after every push
-          image: ghcr.io/nulp-ai-enterprise/stolenheritage:sha-7bfc540
+          image: ghcr.io/nulp-ai-enterprise/stolenheritage:sha-5d7a857
           imagePullPolicy: Always
           ports:
             - name: http
