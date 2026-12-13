@@ -377,3 +377,14 @@ html[lang="uk"] .row .lbl{white-space:nowrap}
 .nopin #hero .pin{display:flex;flex-direction:column;justify-content:center}
 .nopin .hero-in{position:relative;inset:auto;padding:84px var(--gut) 28px}
 .nopin .hero-straps{position:relative;left:auto;right:auto;bottom:auto;padding:0 var(--gut) 84px}
+/* team: positions and links as separated lists */
+.person .pos,.person .lnk{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.person .pos{gap:10px}
+.person .pos li{display:flex;flex-direction:column;gap:3px;padding-left:14px;position:relative}
+.person .pos li::before{content:"";position:absolute;left:0;top:.45em;width:6px;height:6px;background:var(--red)}
+.person .pos li + li{padding-top:10px;border-top:1px dashed var(--hair2)}
+.person .pos li + li::before{top:calc(10px + .45em)}
+.person .pos b{font-weight:inherit;color:var(--ink)}
+.person .pos .role{color:var(--red)}
+.person .pos .desc{color:var(--grey)}
+.person .lnk{gap:6px;align-items:flex-start}
