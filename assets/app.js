@@ -72,7 +72,7 @@
         statusEl = document.getElementById('status'), stepEl = document.getElementById('step');
   let lastRow = -1;
   function timeline(p) {
-    const x = Math.min(p * 5, 4.99999), i = Math.floor(x), f = x - i;
+    const x = Math.min(Math.max(p, 0) * 5, 4.99999), i = Math.floor(x), f = x - i;
     const v = MARKS[i] + (MARKS[i + 1] - MARKS[i]) * f;     // one value drives every readout
     clockEl.textContent = String(Math.round(v)).padStart(3, '0');
     srcEl.textContent = String(Math.round(v / 100 * SOURCES_MAX)).padStart(2, '0') + ' / ' + SOURCES_MAX;
