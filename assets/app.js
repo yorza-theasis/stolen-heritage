@@ -102,10 +102,11 @@
     const r = cv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
     W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const mobile = W < 760;
-    const copyH = document.querySelector('.map-copy').offsetHeight + 40;
-    const top = mobile ? 140 : 70, bottom = H - copyH - 24, avail = Math.max(120, bottom - top);
+    // phones: the canvas is its own block, so the whole of it is free for the map
+    const copyH = mobile ? 0 : document.querySelector('.map-copy').offsetHeight + 40;
+    const top = mobile ? 14 : 70, bottom = mobile ? H - 14 : H - copyH - 24, avail = Math.max(120, bottom - top);
     const cx = mobile ? W * .5 : W * .62, cy = top + avail / 2;
-    const R = Math.min(mobile ? W * .44 : W * .3, avail / 2 - 8);
+    const R = Math.min(mobile ? W * .46 : W * .3, avail / 2 - 8);
     nodes = [];
     for (let i = 0; i < N; i++) {
       const a = i * 2.399, rr = Math.sqrt((i + .5) / N) * R;
@@ -155,7 +156,7 @@
     ctx.stroke();
     // nodes + labels
     const onRoute = new Set(route.slice(0, reached));
-    ctx.font = '400 9px "JetBrains Mono", monospace';
+    ctx.font = `400 ${W < 760 ? 10 : 9}px "JetBrains Mono", monospace`;
     nodes.forEach(([x, y], i) => {
       const hit = onRoute.has(i) && t > 0;
       ctx.fillStyle = hit ? '#DC201E' : '#111010';
@@ -163,8 +164,8 @@
       ctx.fillStyle = hit ? '#DC201E' : '#8C8880';
       ctx.fillText('N' + String(i).padStart(2, '0'), x + 7, y - 6);
     });
-    headEl.style.setProperty('--hx', hx + 'px');
-    headEl.style.setProperty('--hy', hy + 'px');
+    headEl.style.setProperty('--hx', hx + cv.offsetLeft + 'px');
+    headEl.style.setProperty('--hy', hy + cv.offsetTop + 'px');
     traceEl.textContent = String(Math.round(t * 100)).padStart(3, '0') + '%';
   }
 

@@ -362,3 +362,11 @@ html[lang="uk"] .row .lbl{white-space:nowrap}
 .nopin .stage{height:auto!important}
 .nopin .pin{position:relative;height:auto;min-height:100svh}
 .nopin .skip{display:none}
+
+/* map on phones: readout, a large map block, then copy, all in normal flow */
+@media (max-width:760px){
+  #network .pin{display:flex;flex-direction:column;padding:72px 0 28px}
+  .map-read{position:relative;top:auto;left:auto;padding:0 var(--gut);order:-1}
+  #lattice{position:relative;inset:auto;height:min(112vw,500px);margin:8px 0 12px}
+  .map-copy{position:relative;left:auto;right:auto;bottom:auto;margin:0 var(--gut)}
+}
