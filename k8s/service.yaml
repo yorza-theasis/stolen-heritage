@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: stolen-heritage
+  namespace: stolen-heritage
+spec:
+  type: ClusterIP
+  selector:
+    app: stolen-heritage
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

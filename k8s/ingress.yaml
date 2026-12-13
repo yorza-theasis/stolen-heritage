@@ -1,0 +1,21 @@
+# Single-label subdomain: covered by the existing *.thesis-i.com wildcard certificate.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: stolen-heritage
+  namespace: stolen-heritage
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: stolen-heritage.thesis-i.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: stolen-heritage
+                port:
+                  number: 8080
