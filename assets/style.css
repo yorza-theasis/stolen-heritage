@@ -292,7 +292,9 @@ html[lang="uk"] .row .lbl{white-space:nowrap}
 .person .info{display:flex;flex-direction:column;gap:12px;padding-top:4px}
 .person .nm{font-size:clamp(2rem,3.6vw,3.4rem);line-height:.9}
 .person dl{margin-top:auto;border-top:1px solid var(--hair)}
-.person dl div{display:grid;grid-template-columns:92px 1fr;gap:12px;padding:9px 0;border-bottom:1px solid var(--hair2)}
+.person dl{display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:16px}
+.person dl div{grid-column:1/-1;display:grid;grid-template-columns:subgrid;padding:9px 0;border-bottom:1px solid var(--hair2)}
+.person dd{min-width:0;overflow-wrap:anywhere}
 .person dt{color:var(--grey)}
 .person dd a{border-bottom:1px solid var(--hair)}
 .person dd a:hover{color:var(--red);border-color:var(--red)}
@@ -370,3 +372,8 @@ html[lang="uk"] .row .lbl{white-space:nowrap}
   #lattice{position:relative;inset:auto;height:min(112vw,500px);margin:8px 0 12px}
   .map-copy{position:relative;left:auto;right:auto;bottom:auto;margin:0 var(--gut)}
 }
+
+/* hero on phones / touch: content in normal flow so it can never run into the straps */
+.nopin #hero .pin{display:flex;flex-direction:column;justify-content:center}
+.nopin .hero-in{position:relative;inset:auto;padding:84px var(--gut) 28px}
+.nopin .hero-straps{position:relative;left:auto;right:auto;bottom:auto;padding:0 var(--gut) 84px}
