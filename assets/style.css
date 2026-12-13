@@ -53,7 +53,7 @@ img{display:block;max-width:100%}
 .pin{position:sticky;top:0;height:100svh;overflow:hidden}
 
 /* 1 — hero */
-#hero{height:280svh}
+#hero{height:170svh}
 #hero .pin{background:var(--paper)}
 .gridbg{position:absolute;left:0;right:0;top:-88px;bottom:-88px;
   background-image:linear-gradient(rgba(17,16,16,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(17,16,16,.08) 1px,transparent 1px);
@@ -71,7 +71,7 @@ img{display:block;max-width:100%}
 @media (max-width:760px){.hero-rule{grid-template-columns:1fr}.hero-straps{bottom:76px}.hero-straps span:nth-child(n+3){display:none}}
 
 /* 2 — wipe */
-#wipe{height:260svh}
+#wipe{height:180svh}
 #wipe .pin{background:var(--ink);color:var(--paper);display:flex;flex-direction:column;justify-content:center;padding:52px var(--gut) 0}
 .wipe-k{color:var(--grey);margin-bottom:28px}
 .stmt-wrap{position:relative;max-width:14ch;font-size:clamp(2.1rem,7.4vw,7.2rem)}
@@ -87,7 +87,7 @@ img{display:block;max-width:100%}
 @media (max-width:640px){.wipe-facts{grid-template-columns:1fr}.fact+.fact{padding-left:0;border-left:0;border-top:1px solid rgba(248,243,236,.16);margin-top:20px}}
 
 /* 3 — timeline */
-#how{height:400svh}
+#how{height:260svh}
 #how .pin{background:var(--paper2);padding:84px var(--gut) 32px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(28px,5vw,80px);align-items:center}
 .tl-head .h2{font-size:clamp(2.1rem,4.6vw,4.6rem);max-width:14ch;margin:14px 0 30px}
 .rows{border-top:2px solid var(--ink)}
@@ -118,7 +118,7 @@ img{display:block;max-width:100%}
 }
 
 /* 4 — map */
-#network{height:300svh}
+#network{height:200svh}
 #network .pin{background:var(--paper)}
 #lattice{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:multiply}
 .head{position:absolute;left:0;top:0;width:12px;height:12px;margin:-6px 0 0 -6px;background:var(--red);border-radius:50%;
@@ -352,3 +352,13 @@ html[lang="uk"] .row .lbl{white-space:nowrap}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 @media (max-width:860px){.form-wrap{grid-template-columns:1fr}}
 @media (max-width:560px){.jform{grid-template-columns:1fr}}
+
+/* ---------- skip control + no-pin mode (phones / touch) ---------- */
+.skip{position:absolute;right:var(--gut);bottom:18px;z-index:5;font:500 11px/1 'JetBrains Mono',monospace;letter-spacing:.16em;text-transform:uppercase;
+  padding:9px 12px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .25s var(--ease),background .2s,color .2s}
+.stage.active .skip{opacity:.75;pointer-events:auto}
+.stage.active .skip:hover,.skip:focus-visible{opacity:1;background:var(--red);border-color:var(--red);color:var(--paper)}
+#network .skip{bottom:auto;top:76px}
+.nopin .stage{height:auto!important}
+.nopin .pin{position:relative;height:auto;min-height:100svh}
+.nopin .skip{display:none}

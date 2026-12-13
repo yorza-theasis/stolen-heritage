@@ -4,6 +4,10 @@
   const FLAT = /[?&]flat\b/.test(location.search);
   const FLAT_P = { hero: 0, wipe: .58, how: .62, network: .78 };
   if (FLAT) document.documentElement.classList.add('flat');
+  // Phones and touch-only devices: no pinned scroll stages, sections flow normally
+  const noPinMQ = matchMedia('(max-width: 900px), (hover: none) and (pointer: coarse)');
+  let NOPIN = !FLAT && noPinMQ.matches;
+  document.documentElement.classList.toggle('nopin', NOPIN);
 
   /* ---------- per-word split ---------- */
   document.querySelectorAll('[data-split]').forEach(el => {
@@ -223,26 +227,67 @@
   const handlers = { how: timeline, network: drawMap };
   const docEl = document.documentElement;
   let ticking = false;
+  // "Skip" button on every pinned stage except the hero
+  const isUk = document.documentElement.lang === 'uk';
+  stages.forEach(s => {
+    if (s.id === 'hero') return;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'skip'; b.textContent = isUk ? 'Пропустити ↓' : 'Skip ↓';
+    b.addEventListener('click', () => jumpPast(s, 1));
+    s.querySelector('.pin').append(b);
+  });
+  function jumpPast(s, dir) {
+    const r = s.getBoundingClientRect();
+    const top = dir > 0 ? scrollY + r.bottom - innerHeight + 2 : scrollY + r.top - 2;
+    samples.length = 0; cooldown = performance.now() + 500;
+    scrollTo({ top, behavior: 'instant' });
+  }
+  // Fast scroll (flick, fast wheel) through a pinned stage jumps straight past it
+  const samples = []; let cooldown = 0;
+  function speed(now) {
+    samples.push([now, scrollY]);
+    while (samples.length > 2 && now - samples[0][0] > 160) samples.shift();
+    const [t0, y0] = samples[0];
+    return now - t0 > 30 ? (scrollY - y0) / (now - t0) : 0;   // px per ms
+  }
+
   function update() {
     ticking = false;
     if (FLAT) {
       stages.forEach(s => { const p = FLAT_P[s.id] ?? 0; s.style.setProperty('--p', p); const fn = handlers[s.id]; if (fn) fn(p); });
       return;
     }
-    const vh = innerHeight;
-    stages.forEach(s => {
-      const r = s.getBoundingClientRect(), span = r.height - vh;
-      const p = span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 0;
+    const vh = innerHeight, now = performance.now();
+    const v = NOPIN ? 0 : speed(now), fast = Math.abs(v) > Math.max(2.4, vh * .003);
+    for (const s of stages) {
+      const r = s.getBoundingClientRect();
+      let p;
+      if (NOPIN) {
+        // stage animates as it scrolls into view, finished once it fills the screen
+        p = s.id === 'hero' ? 0 : Math.min(1, Math.max(0, (vh - r.top) / Math.max(r.height, vh)));
+      } else {
+        const span = r.height - vh;
+        p = span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 0;
+        const pinned = r.top <= 0 && r.bottom >= vh;
+        s.classList.toggle('active', pinned && p > .02 && p < .97);
+        if (fast && pinned && p > .02 && p < .97 && now > cooldown && !reduce) { jumpPast(s, Math.sign(v)); return req(); }
+      }
       s.style.setProperty('--p', p.toFixed(4));
       const fn = handlers[s.id];
       if (fn && r.bottom > -vh * .2 && r.top < vh * 1.2) fn(p);
-    });
+    }
     const max = docEl.scrollHeight - vh;
     docEl.style.setProperty('--doc', max > 0 ? (scrollY / max).toFixed(4) : 0);
   }
   const req = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
   addEventListener('scroll', req, { passive: true });
   addEventListener('resize', () => { buildMap(); req(); });
+  noPinMQ.addEventListener('change', e => {
+    NOPIN = !FLAT && e.matches;
+    docEl.classList.toggle('nopin', NOPIN);
+    stages.forEach(s => s.classList.remove('active'));
+    buildMap(); req();
+  });
   buildMap(); timeline(0); update();
   if (document.fonts) document.fonts.ready.then(() => {
     buildMap(); update();
